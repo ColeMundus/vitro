@@ -1,11 +1,11 @@
 import track from './demo.mp3'
 import {clamp} from './shows.js'
 export function music($,notify,run,range,redraw){
- let ctx,fft,gain,media,stream,input,url,version=0,source='',pending=false
+ let ctx,fft,kickFFT,gain,media,stream,input,url,version=0,source='',pending=false
  let beat=0,mean=0,mode='pulse',playing=false
  const reflections=$('musicReflections')
- const light={x:0,y:0,energy:0}
- let phase=0,treble=0
+ const bassBins=new Float32Array(8)
+ let bassMean=0,bassPeak=0,cooldown=0,kick=0,energy=0
  try{reflections.checked=localStorage.getItem('vitro-reflections')!=='off'}catch{}
  reflections.onchange=()=>{
    try{localStorage.setItem('vitro-reflections',reflections.checked?'on':'off')}catch{}
@@ -41,7 +41,7 @@ export function music($,notify,run,range,redraw){
    source=''
    $('level').value=0
    $('device').replaceChildren()
-   mean=beat=phase=treble=light.energy=light.x=light.y=0;levels.fill(0)
+   resetLevels()
    sync()
    redraw()
  }
@@ -68,6 +68,7 @@ export function music($,notify,run,range,redraw){
     node.connect(fft)
     input?.disconnect()
     closeTracks(stream)
+    resetLevels()
     stream=live
     input=node
     audioTrack.enabled=playing
@@ -105,6 +106,12 @@ export function music($,notify,run,range,redraw){
        fft=ctx.createAnalyser()
        fft.fftSize=2048;fft.smoothingTimeConstant=.54
        fft.minDecibels=-90;fft.maxDecibels=-10
+       // A short, unsmoothed analysis window catches the attack while the
+       // longer spectrum above keeps the equalizer steady.
+       kickFFT=ctx.createAnalyser()
+       kickFFT.fftSize=ctx.sampleRate>64000?2048:1024
+       kickFFT.smoothingTimeConstant=0
+       fft.connect(kickFFT)
        gain=ctx.createGain()
        gain.connect(ctx.destination)
        gain.gain.value=+$('volume').value/100
@@ -189,6 +196,27 @@ export function music($,notify,run,range,redraw){
    if(!on)$('level').value=0
    if(input)update(0)
  }
+ function resetLevels(){
+   mean=beat=bassMean=bassPeak=cooldown=kick=energy=0
+   levels.fill(0)
+ }
+ function updateKick(dt){
+   kickFFT.getFloatFrequencyData(bassBins)
+   let power=0
+   const hz=ctx.sampleRate/kickFFT.fftSize
+   for(let i=1;i<bassBins.length&&i*hz<=155;i++)power+=10**(bassBins[i]/10)
+   const bass=Math.sqrt(power)
+   // Use the recent peak to adapt to input gain, and require a rise above
+   // the local average so sustained notes don't keep retriggering the hit.
+   bassPeak=Math.max(.001,bass,bassPeak*Math.exp(-dt*.15))
+   cooldown-=dt
+   kick*=Math.exp(-dt*14)
+   if(cooldown<=0&&bass>.8*bassPeak&&bass>1.32*bassMean){
+      kick=1
+      cooldown=.22
+   }
+   bassMean+=(bass-bassMean)*(1-Math.exp(-dt*7))
+ }
  function update(dt){
    if(!input)return
    if(!$('music').hidden){
@@ -207,7 +235,7 @@ export function music($,notify,run,range,redraw){
      $('level').value=Math.max(clamp(1+Math.log10(Math.max(1e-4,peak))/3),$('level').value*Math.exp(-dt*6))
    }
    fft.getByteFrequencyData(bins)
-   let low=0,high=0,peakLevel=0
+   let low=0,peakLevel=0
    for(let i=0;i<16;i++){
       const bin=k=>Math.max(1,Math.round(45*260**(k/16)*fft.fftSize/ctx.sampleRate))
       const first=bin(i),last=Math.max(first+1,bin(i+1))
@@ -220,19 +248,12 @@ export function music($,notify,run,range,redraw){
       levels[i]=Math.max(v,levels[i]*Math.exp(-dt*5.4))
       peakLevel=Math.max(peakLevel,v)
       if(i<4)low=Math.max(low,v)
-      if(i>=10)high=Math.max(high,v)
    }
    mean+=(low-mean)*(1-Math.exp(-dt*3.7))
    beat=Math.max(clamp((low-mean)*5.6+.19*low),beat*Math.exp(-dt*7))
 
-   // Bass pushes a light across the glass. Treble lifts it along the arc.
-   // Ease the energy down between hits so a quiet input settles to darkness.
-   const energy=clamp(peakLevel*1.35)
-   light.energy+=(energy-light.energy)*(1-Math.exp(-dt*(energy>light.energy?18:5)))
-   treble+=(high-treble)*(1-Math.exp(-dt*9))
-   phase+=dt*(.74*light.energy+3.7*beat+1.25*treble)
-   light.x=.34*Math.sin(phase)
-   light.y=.16*Math.cos(phase*1.57)+.21*treble-.055
+   updateKick(dt)
+   energy=Math.max(peakLevel,energy*Math.exp(-dt*6))
  }
  function response(u,v){
     if(!input)return 1
@@ -245,7 +266,9 @@ export function music($,notify,run,range,redraw){
  }
  function reflection(target){
    const gain=input&&reflections.checked?+$('sensitivity').value/100:0
-   target.set(light.x,light.y,gain*light.energy*(.63+.72*beat+.44*treble))
+   // Keep the strip anchored. Each hit nudges it across the ripples and
+   // briefly brightens its core, then it snaps back to the same resting spot.
+   target.set(-.035+.026*kick,.045-.005*kick,gain*(.13*energy+1.32*kick))
  }
  return {toggle,update,response,reflection,get active(){return !!input}}
 }

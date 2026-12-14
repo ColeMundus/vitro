@@ -20,7 +20,7 @@ Vitro saves your lights and loops in local browser storage when available. Resiz
 
 Try **Music → After Hours**, drop an audio file on the wall or choose **Audio input** for a microphone, line-in or audio interface. Allow microphone access to select a device and check its level. Where supported, **Tab or system audio** can listen to another app. Enable audio in the sharing prompt. Vitro immediately stops the video track and processes audio locally.
 
-**Pulse** follows the beat and **Equalizer** maps frequencies to columns. **Move reflections to music** is on by default. Turn it off to keep only the backlights in sync. Vitro remembers your choice in this browser. The square button disconnects the source.
+**Pulse** follows the beat and **Equalizer** maps frequencies to columns. **Move reflections to music** is on by default. Each bass hit briefly brightens the reflection and nudges it across the glass. Turn it off to keep only the backlights in sync. Vitro remembers your choice in this browser. The square button disconnects the source.
 
 ## Wall controls
 
