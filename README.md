@@ -12,7 +12,7 @@
 
 | [24 light shows](docs/guide.md#light-shows) | [Paint individual lights](docs/guide.md#lights) | [Sync to music](docs/guide.md#music) |
 | :---: | :---: | :---: |
-| ![Lagoon preset and loop controls](docs/shows.jpg) | ![Brush colors and intensity](docs/brush.jpg) | ![Demo track, file and live audio inputs](docs/music.jpg) |
+| ![Lagoon preset and loop controls](docs/shows.jpg) | ![Brush colors and intensity](docs/brush.jpg) | ![After Hours playing with reflections synced to the beat](docs/music.jpg) |
 
 **Build locally** with Node.js 22+. Run `npm ci && npm run build` and open `dist/Vitro.html`.
 

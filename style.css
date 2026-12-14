@@ -77,11 +77,11 @@ small{font-size:12px;color:var(--dim);margin-top:2px}
 #track{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #seek{margin-bottom:20px}
 #active .tabs{margin-bottom:9px}
-#settings .row{height:42px;font-size:13px}
-#parallax{appearance:none;border:0;width:35px;height:20px;position:relative;border-radius:32px;background:#ffffff35;cursor:pointer}
-#parallax:before{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;background:white;border-radius:50%}
-#parallax:checked{background:white}
-#parallax:checked:before{left:18px;background:#191924}
+#settings .row,#active .row{height:42px;font-size:13px}
+input[role=switch]{appearance:none;border:0;width:35px;height:20px;position:relative;border-radius:32px;background:#ffffff35;cursor:pointer}
+input[role=switch]:before{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;background:white;border-radius:50%}
+input[role=switch]:checked{background:white}
+input[role=switch]:checked:before{left:18px;background:#191924}
 #reset{width:100%;margin-top:12px}
 #message{position:fixed;left:50%;transform:translateX(-50%);border-radius:100px;top:20px;max-width:90vw;padding:10px 18px;opacity:0;transition:opacity .18s;pointer-events:none;font-size:13px;text-align:center}
 #message.show{opacity:1}

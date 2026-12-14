@@ -21,11 +21,11 @@ export function glassWall(canvas){
  const grid=new T.Vector2(),span=new T.Vector2(),eye=new T.Vector2()
  const u={grid:{value:grid},span:{value:span},eye:{value:eye},depth:{value:11},px:{value:.005},mold:{value:die.texture},lamps:{value:null},wave:{value:1},gloss:{value:1},bloom:{value:.085}}
  // Keep the optical transfer field while only the light sources change.
- // A cached reflected ray keeps pointer motion responsive on software rasterizers.
+ // Cache the reflected ray so moving a light never requires retracing the glass.
  const gl=renderer.getContext()
  const info=gl.getExtension('WEBGL_debug_renderer_info')
  const light=!!info&&/swiftshader|llvmpipe|software|lavapipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
- const cache=new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:light?3:2})
+ const cache=new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:3})
  u.base={value:cache.textures[0]}; u.factor={value:cache.textures[1]}
  let rev=0
  const load=(url)=>{
@@ -43,11 +43,12 @@ export function glassWall(canvas){
  if(light){
     scene.material.defines={LIGHTWEIGHT:1}
     relight.material.defines={LIGHTWEIGHT:1}
-    u.surfaceRay={value:cache.textures[2]}
  }
+ u.surfaceRay={value:cache.textures[2]}
+ u.musicLight={value:new T.Vector3()}
  // While dragging, use a smaller optical target so dragging stays responsive
  // on software renderers. Recompute at full resolution on release.
- const movingCache=new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:light?3:2})
+ const movingCache=new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:3})
  const toScreen=new T.Matrix3(), toWall=new T.Matrix3(), aim=new T.Vector3()
  u.viewToWall={value:toWall}
  u.aim={value:aim}
@@ -100,7 +101,7 @@ export function glassWall(canvas){
     if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false)
     const ss=w*h*ratio*ratio<1380000?2:1
     cache.setSize(canvas.width*ss,canvas.height*ss)
-    stampKey='' 
+    stampKey=''
     pixel=1/(size*ratio*ss)
     const r=Math.min(1,Math.sqrt((light?250000:1600000)/(canvas.width*canvas.height)))
     movingCache.setSize(Math.ceil(canvas.width*r),Math.ceil(canvas.height*r))
@@ -118,7 +119,7 @@ export function glassWall(canvas){
     u.px.value=pixel*cache.width/target.width
     u.base.value=target.textures[0]
     u.factor.value=target.textures[1]
-    if(light)u.surfaceRay.value=target.textures[2]
+    u.surfaceRay.value=target.textures[2]
     const key=[moving,pitch,rev,u.sun.value,u.cavity.value,u.angle.value,light?0:eye.x,light?0:eye.y,u.wave.value,u.gloss.value].join()
     if(stampKey!==key){
        const {x,y}=eye

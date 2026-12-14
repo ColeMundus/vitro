@@ -7,9 +7,7 @@ uniform vec3 aim;
 varying vec2 vUv;
 layout(location=0) out vec4 surface;
 layout(location=1) out vec4 transmission;
-#ifdef LIGHTWEIGHT
 layout(location=2) out vec4 reflectDir;
-#endif
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float x){return x*x;}
 float gauss(float x){return exp2(-x*x);}
@@ -74,9 +72,7 @@ void main(){
     float light=.83+.47*dot(axis,vec2(.48,-.87))*gauss((d+.011)/.012);
     vec3 mortar=vec3(.15,.155,.165)*light*ao*grainy*(.92+.73*sun);
     float spill=.028*grainy*ao;
-#ifdef LIGHTWEIGHT
     reflectDir=vec4(0.);
-#endif
     if(d < -px){save(mortar,vec3(spill),spill);return;}
 
     // Soft roll on the exterior, then a shallow trough where the die pulls away.
@@ -104,10 +100,8 @@ void main(){
     spec+=gauss((s.x-.549+.06*s.y)/.005)*gauss((s.y-.075)/.067);
     spec+=.87*gauss((s.y+.30+.053*s.x)/.006)*gauss((s.x-.19)/.18);
     refl+=vec3(1.32,1.38,1.42)*spec*(.045+.78*sat(.14+4.1*a.z));
-    
-#ifdef LIGHTWEIGHT
+
     reflectDir=vec4(R.xy*.5+.5,land,1.);
-#endif
     // The rippled inside face of the first pane looks into an enclosed cavity.
     vec3 front=refract(I,N,1./1.52);
     vec2 entry=p+front.xy*(.053+.046*a.z);

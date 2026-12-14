@@ -543,6 +543,7 @@ function render(){
  u.wave.value=num('wave')/100
  u.gloss.value=num('gloss')/100
  u.bloom.value=num('bloom')*.00085
+ audio.reflection(u.musicLight.value)
  const intensity=num('brightness')/100
  wall.draw((x,y)=>{
     const [a,b]=wall.project(x+.5,y+.5)
