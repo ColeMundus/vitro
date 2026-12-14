@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+demo.wav
+__pycache__/
+.DS_Store
+# Local video preview script
+/av.js

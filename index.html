@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c12">
+<title>Vitro — Glass Light Studio</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="glass" aria-label="Scroll to zoom. Drag the wall to tilt. Double-click to center. Paint in Lights, Brush."></canvas>
+<div id="shade"></div>
+<header>
+ <div id="brand"><svg width="37" height="36" viewBox="0 0 40 40" fill="white" aria-hidden="true">
+ <path d="M1 9Q1 6 4 5L15 1Q18 0 18 3V14Q18 17 15 18L4 22Q1 23 1 20Z"/>
+ <path d="M21 8Q21 5 24 4L35 0Q38 -1 38 2V13Q38 16 35 17L24 21Q21 22 21 19Z" opacity=".84"/>
+ <path d="M1 28Q1 25 4 24L15 20Q18 19 18 22V33Q18 36 15 37L4 41Q1 42 1 39Z" opacity=".76"/>
+ <path d="M21 27Q21 24 24 23L35 19Q38 18 38 21V32Q38 35 35 36L24 40Q21 41 21 38Z"/>
+ </svg>Vitro</div>
+ <div class="actions">
+ <button class="orb" id="snapshot" aria-label="Save image" data-icon="Camera"></button>
+ <button class="orb" id="hide" aria-label="Hide controls (H)" data-icon="EyeOff"></button>
+ <button class="orb" id="full" aria-label="Full screen (F)" data-icon="Maximize"></button>
+ </div>
+</header>
+<div id="console">
+ <section id="shows" hidden>
+   <h2>Light shows</h2>
+   <div class="tabs" id="groups" aria-label="Preset collection"></div>
+   <div id="gallery"></div>
+   <label class="range">Speed <input id="speed" type="range" min=".1" max="3" step=".1" value="1"><output></output></label>
+   <details id="editor">
+    <summary>Build a loop</summary>
+    <small id="frameHelp"></small>
+    <div id="frames"></div>
+    <div class="row"><button class="soft" id="add">+ Add frame</button><button class="soft" id="loop" data-icon="Play">Play loop</button></div>
+   </details>
+ </section>
+ <section id="lights" hidden>
+   <h2>Lights</h2>
+   <div class="tabs" id="target"><button data-mode="all" class="on" data-icon="Grid2x2">Whole wall</button><button data-mode="paint" data-icon="Paintbrush">Brush</button></div>
+   <div class="subline"><span id="hint">Choose a color to light every block.</span><button id="mapToggle" hidden title="Toggle light map" aria-label="Toggle light map" data-icon="Grid2x2"></button><button id="undo" aria-label="Undo light edit" data-icon="Undo2"></button></div>
+   <div id="swatches"></div>
+   <div id="map" aria-label="Light map" hidden></div><div id="palette"><i></i></div>
+   <div id="pick"><input aria-label="Hue" type="range" id="hue" min="0" max="360" value="28"><input aria-label="Hex color" id="hex" maxlength="7" spellcheck="false"></div>
+   <label class="range">Intensity <input type="range" id="power" min="0" max="150" value="82"><output></output></label>
+   <div class="row"><button id="dark" class="soft" data-icon="Power">Lights off</button><button class="soft" id="fill" data-icon="Sun">Apply color</button></div>
+ </section>
+ <section id="music" hidden>
+   <h2>Music sync</h2>
+   <div id="idle">
+    <button id="demo" class="song"><span class="cover" data-icon="AudioLines"></span><span><b>After Hours</b><small>Play demo track</small></span><span data-icon="Play"></span></button>
+    <button id="open" class="song"><span data-icon="FolderOpen"></span><span><b>Open audio file</b><small>Or drop a track on the wall</small></span></button>
+    <button id="mic" class="song"><span data-icon="Mic"></span><span><b>Audio input</b><small>Microphone, line-in or audio interface</small></span></button>
+    <button id="share" class="song" hidden><span data-icon="Monitor"></span><span><b>Tab or system audio</b><small>Enable audio in the sharing prompt</small></span></button>
+   </div>
+   <div id="waiting" hidden><small id="request" role="status"></small><button id="cancel" class="soft">Cancel</button></div>
+   <div id="active" hidden>
+    <div class="now"><span class="cover" data-icon="AudioLines"></span><div><b id="track"></b><small id="time"></small></div><button id="eject" aria-label="Disconnect audio" data-icon="Square"></button></div>
+    <div id="liveAudio" hidden>
+     <label id="inputLabel">Input device<select id="device" aria-label="Input device"></select></label>
+     <div id="signal"><span>Input level</span><meter id="level" aria-label="Input level" min="0" max="1" value="0"></meter></div>
+    </div>
+    <input type="range" min="0" step="0.01" id="seek" value="0" aria-label="Playback position">
+    <div class="tabs" id="react"><button class="on" data-type="pulse" data-icon="Activity">Pulse</button><button data-type="bands" data-icon="ChartNoAxesColumn">Equalizer</button></div>
+    <label class="range">Response <input type="range" id="sensitivity" min="0" max="200" value="108"><output></output></label>
+    <label class="range">Volume <input type="range" id="volume" min="0" max="100" value="66"><output></output></label>
+   </div>
+   <input id="file" type="file" accept="audio/*" hidden>
+ </section>
+ <section id="settings" hidden>
+   <h2>Wall settings</h2>
+   <div id="sliders"></div>
+   <small class="tiltHint">Scroll to zoom · Drag to tilt · Double-tap to center</small>
+   <label class="row">Pointer parallax<input type="checkbox" role="switch" id="parallax" checked></label>
+   <button class="soft" id="reset" data-icon="RotateCcw">Reset settings</button>
+ </section>
+ <nav>
+  <button id="play" class="play" aria-label="Pause (Space)" data-icon="Pause"></button>
+  <button id="preset" data-panel="shows"><i id="sample"></i><span id="name">Spectrum</span><span data-icon="ChevronUp"></span></button>
+  <i class="line"></i>
+  <button id="bulb" data-panel="lights" data-icon="Lightbulb">Lights</button>
+  <button id="sound" data-panel="music" data-icon="AudioLines">Music</button>
+  <i class="line"></i>
+  <button id="tune" data-panel="settings" data-icon="SlidersHorizontal" aria-label="Wall settings"></button>
+ </nav>
+</div>
+<div id="message" role="status"></div>
+<div id="marker" hidden><svg width="100%" height="100%"><polygon points="" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+<div id="drop" hidden>Drop audio to play</div>
+<script>/*APP*/</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "vitro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "esbuild": "0.28.2",
+    "lucide": "1.91.0",
+    "three": "0.180.0"
+  }
+}
