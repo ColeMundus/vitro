@@ -55,6 +55,8 @@ The view uses a perspective projection calculated in a Three.js fullscreen shade
 
 ## Cloudflare Workers
 
+Push to `main` in `ColeMundus/vitro` to deploy to [Vitro](https://vitro.mundus.workers.dev/). Cloudflare Workers Builds runs `npx wrangler deploy`, which uses the build command in `wrangler.jsonc`. Preview builds are off.
+
 To deploy your own copy, install Wrangler, sign in and choose a Worker name in `wrangler.jsonc`. Run `npm ci` and `wrangler deploy` from the repository root. Wrangler runs the build and publishes `dist/worker/index.html` to workers.dev.
 
 
